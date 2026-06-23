@@ -1,0 +1,54 @@
+-- WONDERLAND Music Player - Veritabanı Şeması
+-- SQLite3
+
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS KULLANICILAR (
+    kullanici_id   INTEGER PRIMARY KEY AUTOINCREMENT,
+    kullanici_adi  TEXT    NOT NULL UNIQUE,
+    sifre_hash     TEXT    NOT NULL,
+    email          TEXT    DEFAULT '',
+    kayit_tarihi   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS SARKILAR (
+    sarki_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    baslik          TEXT    NOT NULL,
+    sanatci         TEXT    NOT NULL DEFAULT 'Bilinmiyor',
+    album           TEXT    DEFAULT '',
+    sure_saniye     INTEGER DEFAULT 0,
+    dosya_yolu      TEXT    NOT NULL,
+    dinlenme_sayisi INTEGER DEFAULT 0,
+    eklenme_tarihi  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS FAVORILER (
+    favori_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    kullanici_id   INTEGER NOT NULL REFERENCES KULLANICILAR(kullanici_id) ON DELETE CASCADE,
+    sarki_id       INTEGER NOT NULL REFERENCES SARKILAR(sarki_id) ON DELETE CASCADE,
+    eklenme_tarihi TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(kullanici_id, sarki_id)
+);
+
+CREATE TABLE IF NOT EXISTS OYNATMA_LISTELERI (
+    liste_id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    kullanici_id    INTEGER NOT NULL REFERENCES KULLANICILAR(kullanici_id) ON DELETE CASCADE,
+    liste_adi       TEXT    NOT NULL,
+    olusturma_tarihi TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS LISTE_SARKILARI (
+    liste_sarki_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    liste_id       INTEGER NOT NULL REFERENCES OYNATMA_LISTELERI(liste_id) ON DELETE CASCADE,
+    sarki_id       INTEGER NOT NULL REFERENCES SARKILAR(sarki_id) ON DELETE CASCADE,
+    sira_no        INTEGER DEFAULT 1,
+    eklenme_tarihi TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS CALMA_GECMISI (
+    gecmis_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    kullanici_id    INTEGER REFERENCES KULLANICILAR(kullanici_id) ON DELETE SET NULL,
+    sarki_id        INTEGER REFERENCES SARKILAR(sarki_id) ON DELETE SET NULL,
+    calinma_zamani  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    dinlenme_suresi INTEGER DEFAULT 0
+);
