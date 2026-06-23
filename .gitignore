@@ -1,0 +1,13 @@
+*.db
+*.db-shm
+*.db-wal
+muzikler/*
+!muzikler/.gitkeep
+*.mp3
+*.wav
+*.ogg
+__pycache__/
+*.pyc
+venv/
+.vscode/
+.idea/
